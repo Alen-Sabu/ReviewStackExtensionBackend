@@ -11,7 +11,8 @@ from models import FeedbackRequest, IndexRequest, ProviderSettingsRequest, Provi
 from retrieval import select_context_for_review
 from settings.runtime import set_provider_settings
 from settings.test import test_provider as run_provider_test
-
+from db.session import get_db
+from routers.auth import router as auth_router
 
 load_dotenv()
 
@@ -25,6 +26,8 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+app.include_router(auth_router)
+    
 repo_cache: dict[str, dict[str, str]] = {}
 
 
