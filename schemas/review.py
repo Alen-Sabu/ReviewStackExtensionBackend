@@ -14,19 +14,8 @@ class ReviewRequest(BaseModel):
 class FeedbackRequest(BaseModel):
     repo_path: str
     message_id: str
-    value: str  # "up" | "down"
+    value: str  
     preview: str = ""
     file_path: str = ""
 
 
-class ProviderSettingsRequest(BaseModel):
-    provider: str                    
-    model: str | None = None
-    api_key: str | None = None       
-    base_url: str | None = None
-
-class ProviderTestRequest(BaseModel):
-    provider: str | None = None      
-    model: str | None = None
-    api_key: str | None = None
-    base_url: str | None = None

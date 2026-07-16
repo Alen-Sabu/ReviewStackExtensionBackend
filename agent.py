@@ -1,12 +1,8 @@
 from collections.abc import AsyncIterator
 
-from dotenv import load_dotenv
-from llm.base import ChatOptions, LLMTimings
-from llm.factory import get_llm_provider
+from llm.base import ChatOptions, LLMProvider, LLMTimings
 from parsers.review_parser import extract_suggested_code
 from prompts import build_llm_messages
-
-load_dotenv()
 
 
 def _to_ollama_timing(timing: LLMTimings) -> dict:
@@ -43,12 +39,12 @@ async def run_review(
     function_code: str,
     file_path: str,
     language: str,
+    provider: LLMProvider,
     user_reply: str | None = None,
 ) -> dict:
     llm_messages = build_llm_messages(
         conversation, repo_context, function_code, file_path, language, user_reply
     )
-    provider = get_llm_provider()
     result = await provider.chat(
         llm_messages,
         options=ChatOptions(temperature=0.2, max_tokens=2048),
@@ -62,13 +58,13 @@ async def run_review_stream(
     function_code: str,
     file_path: str,
     language: str,
+    provider: LLMProvider,
     user_reply: str | None = None,
 ) -> AsyncIterator[dict]:
     """Yield SSE-friendly dicts with delta chunks and a final done payload."""
     llm_messages = build_llm_messages(
         conversation, repo_context, function_code, file_path, language, user_reply
     )
-    provider = get_llm_provider()
     full_text: list[str] = []
 
     async for chunk in provider.stream(
